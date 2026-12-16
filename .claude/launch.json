@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "ezreg-web",
+      "runtimeExecutable": "C:\\Users\\simto\\Documents\\EzReg\\web\\mvnw.cmd",
+      "runtimeArgs": ["-f", "C:\\Users\\simto\\Documents\\EzReg\\web\\pom.xml", "spring-boot:run"],
+      "port": 8080
+    }
+  ]
+}

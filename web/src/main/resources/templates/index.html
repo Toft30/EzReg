@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="nn" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>EzReg</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header>
+    <strong>EzReg</strong>
+    <form th:action="@{/logout}" method="post">
+        <span th:text="${displayName}">Namn</span>
+        (<span th:text="${role}">rolle</span>)
+        <button type="submit">Logg ut</button>
+    </form>
+</header>
+<main>
+    <h1>Hei, <span th:text="${displayName}">namn</span>!</h1>
+    <p>Skjelettet fungerer. Oversikta over kven som er på plassen, kjem i steg 6.</p>
+</main>
+</body>
+</html>

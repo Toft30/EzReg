@@ -1,0 +1,15 @@
+# Postgres for utvikling. Spring Boot startar denne automatisk ved ./mvnw spring-boot:run
+services:
+  postgres:
+    image: 'postgres:17'
+    environment:
+      - 'POSTGRES_DB=ezreg'
+      - 'POSTGRES_USER=ezreg'
+      - 'POSTGRES_PASSWORD=ezreg-dev'
+    ports:
+      - '5433:5432'
+    volumes:
+      - ezreg-pgdata:/var/lib/postgresql/data
+
+volumes:
+  ezreg-pgdata:
