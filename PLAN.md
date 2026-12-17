@@ -100,18 +100,18 @@ Kvar enkelt observasjon blir **ikkje** lagra for alltid. Kvar melding oppdaterer
 
 ## Stegvis arbeidsplan
 
-| Steg | Kva | Ferdig når |
-|---|---|---|
-| 0 | **Skjelett:** Maven-prosjekt i `web/`, Postgres i Docker, Flyway, startside | `./mvnw spring-boot:run` viser ei side |
-| 1 | Datamodell, migrasjonar og admin-sider for å leggje inn data | Admin kan registrere arbeidsplass, arbeidar, beacon og mottakar |
-| 2 | Innlogging og roller | Formann A ser ikkje arbeidsplassen til formann B (testa) |
-| 3 | Ingest-API og «kom»-registrering | Ein `curl`-kommando med nøkkel lagar eit besøk |
-| 4 | «Dro»-regelen med testar | Testane for 15-minuttsregelen og fråkopling er grøne |
-| 5 | Simulator | Heile dagen kan spelast av utan maskinvare |
-| 6 | Oversikt for formannen, historikk og varsel | Formannen ser kven som er der og kor lenge |
-| 7 | GDPR-delar: sletting etter 6 mnd, innsyn eller eksport per arbeidar | Ein jobb slettar gamle data |
-| 8 | Hosting i EU/EØS med HTTPS | Sida er oppe på eige domene |
-| 9 | ESP32-firmware mot same API | Ein ekte beacon gir ei registrering |
+| Steg | Kva | Ferdig når | Status |
+|---|---|---|---|
+| 0 | **Skjelett:** Maven-prosjekt i `web/`, Postgres i Docker, Flyway, startside | `./mvnw spring-boot:run` viser ei side | ✅ |
+| 1 | Datamodell, migrasjonar og admin-sider for å leggje inn data | Admin kan registrere arbeidsplass, arbeidar, beacon og mottakar | ✅ |
+| 2 | Innlogging og roller | Formann A ser ikkje arbeidsplassen til formann B (testa) | ✅ |
+| 3 | Ingest-API og «kom»-registrering | Ein `curl`-kommando med nøkkel lagar eit besøk | ✅ |
+| 4 | «Dro»-regelen med testar | Testane for 15-minuttsregelen og fråkopling er grøne | ✅ |
+| 5 | Simulator | Heile dagen kan spelast av utan maskinvare | ✅ |
+| 6 | Oversikt for formannen, historikk og varsel | Formannen ser kven som er der og kor lenge | ✅ |
+| 7 | GDPR-delar: sletting etter 6 mnd, innsyn eller eksport per arbeidar | Ein jobb slettar gamle data | ✅ |
+| 8 | Hosting i EU/EØS med HTTPS | Sida er oppe på eige domene | ⏳ |
+| 9 | ESP32-firmware mot same API | Ein ekte beacon gir ei registrering | ⏳ |
 
 ## Opne spørsmål
 

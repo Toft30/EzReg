@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="nn" xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head th:fragment="head(title)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${title} + ' – EzReg'">EzReg</title>
+    <link rel="stylesheet" th:href="@{/css/app.css}">
+</head>
+<body>
+<header th:fragment="header">
+    <nav>
+        <a th:href="@{/}" class="brand">EzReg</a>
+        <a th:href="@{/}">Arbeidsplassar</a>
+        <th:block sec:authorize="hasRole('ADMIN')">
+            <a th:href="@{/admin/worksites}">Admin</a>
+            <a th:href="@{/admin/users}">Formenn</a>
+            <a th:href="@{/admin/workers}">Arbeidarar</a>
+            <a th:href="@{/admin/beacons}">Beaconar</a>
+            <a th:href="@{/admin/receivers}">Mottakarar</a>
+            <a th:if="${@environment.matchesProfiles('dev')}" th:href="@{/dev/sim}" class="sim">Simulator</a>
+        </th:block>
+    </nav>
+    <form th:action="@{/logout}" method="post">
+        <span sec:authentication="name">brukar</span>
+        <button type="submit" class="secondary">Logg ut</button>
+    </form>
+</header>
+<div th:fragment="flash">
+    <p th:if="${message}" class="flash ok" th:text="${message}"></p>
+    <p th:if="${error}" class="flash error" th:text="${error}"></p>
+</div>
+</body>
+</html>

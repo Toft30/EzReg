@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="nn" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Simulator')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <h1>Simulator</h1>
+    <p class="muted">Lèt som om han er ESP32-mottakarar. Kvar handling sender ei ekte melding til <code>/api/v1/ingest</code>.
+        Aktive mottakarar sender også av seg sjølv kvart minutt.</p>
+
+    <div class="box">
+        <strong>Klokke:</strong> <span th:text="${@fmt.dateTime(@fmt.now())}"></span>
+        <span th:if="${offsetMin != 0}" class="muted" th:text="'(spola fram ' + ${offsetMin} + ' min)'"></span>
+        <form th:action="@{/dev/sim/advance}" method="post" class="inline small">
+            <button type="submit" name="minutes" value="5" class="secondary">+5 min</button>
+            <button type="submit" name="minutes" value="10" class="secondary">+10 min</button>
+            <button type="submit" name="minutes" value="16" class="secondary">+16 min</button>
+            <button type="submit" name="minutes" value="60" class="secondary">+1 time</button>
+            <button type="submit" name="minutes" value="480" class="secondary">+8 timar</button>
+        </form>
+        <form th:action="@{/dev/sim/reset-clock}" method="post" class="inline small">
+            <button type="submit" class="link">Tilbake til verkeleg tid</button>
+        </form>
+        <form th:action="@{/dev/sim/send}" method="post" class="inline small">
+            <button type="submit">Send melding no</button>
+        </form>
+    </div>
+
+    <div class="sim-grid">
+        <div class="sim-card" th:each="r : ${receivers}" th:with="s=${sim.get(r.id)}">
+            <h3><span th:text="${r.name}"></span> <span class="muted small" th:text="'· ' + ${r.worksite.name}"></span></h3>
+            <a th:href="@{/site/{id}(id=${r.worksite.id})}" target="_blank" class="small">Opne oversikta for plassen ↗</a>
+
+            <form th:if="${s == null}" th:action="@{/dev/sim/{id}/activate(id=${r.id})}" method="post" class="row">
+                <button type="submit">Bruk i simulatoren</button>
+                <span class="muted small">(lagar ny nøkkel for mottakaren)</span>
+            </form>
+
+            <th:block th:if="${s != null}">
+                <div class="row">
+                    <span th:class="${s.connected} ? 'dot on' : 'dot off'"></span>
+                    <span th:text="${s.connected} ? 'Tilkopla' : 'Fråkopla – sender ingenting'"></span>
+                    <form th:action="@{/dev/sim/{id}/connected(id=${r.id})}" method="post">
+                        <button type="submit" class="secondary" th:text="${s.connected} ? 'Dra ut kabelen' : 'Kople til att'"></button>
+                    </form>
+                </div>
+                <form th:action="@{/dev/sim/{id}/device(id=${r.id})}" method="post" class="row">
+                    <select name="power">
+                        <option value="MAINS" th:selected="${s.power.name() == 'MAINS'}">Straumnett</option>
+                        <option value="BATTERY" th:selected="${s.power.name() == 'BATTERY'}">Batteri (18650)</option>
+                    </select>
+                    <label class="small">ESP-batteri <input type="number" name="batteryPct" min="0" max="100" th:value="${s.batteryPct}" style="width:4.5rem"> %</label>
+                    <button type="submit" class="secondary">Lagre</button>
+                </form>
+                <table>
+                    <thead><tr><th>Beacon</th><th>Eigar</th><th>Her?</th><th>Batteri</th></tr></thead>
+                    <tbody>
+                    <tr th:each="b : ${beacons}">
+                        <td th:text="${b.minor}"></td>
+                        <td th:text="${owner.containsKey(b.id)} ? ${owner.get(b.id)} : '–'" class="small"></td>
+                        <td>
+                            <form th:action="@{/dev/sim/{id}/beacon/{m}(id=${r.id},m=${b.minor})}" method="post">
+                                <button type="submit" th:class="${s.isPresent(b.minor)} ? '' : 'secondary'"
+                                        th:text="${s.isPresent(b.minor)} ? 'Her ✓' : 'Borte'"></button>
+                            </form>
+                        </td>
+                        <td>
+                            <form th:action="@{/dev/sim/{id}/beacon/{m}/battery(id=${r.id},m=${b.minor})}" method="post" class="inline small">
+                                <input type="number" name="pct" min="0" max="100" th:value="${s.batteryOf(b.minor)}" style="width:4rem">
+                                <button type="submit" class="link">lagre</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </th:block>
+        </div>
+    </div>
+
+    <h2>Logg</h2>
+    <div class="log"><div th:each="l : ${sim.log()}" th:text="${l}"></div>
+        <div th:if="${sim.log().isEmpty()}" class="muted">Ingenting sendt enno.</div></div>
+
+    <h2>Prøv dette</h2>
+    <ol class="muted">
+        <li>Ta i bruk «Brakkerigg». Set nokre beaconar til «Her» og opne oversikta. Dei står no som komne.</li>
+        <li>Set éin beacon til «Borte» og trykk <strong>+16 min</strong>. Personen blir registrert som dratt, med tidspunktet hen sist vart sett.</li>
+        <li>Set ein beacon til «Borte», trykk <strong>+10 min</strong> og set han til «Her» att («tur til bilen»). Besøket held fram.</li>
+        <li>Trykk «Dra ut kabelen» og <strong>+1 time</strong>. Oversikta viser «fråkopla», og ingen blir registrerte som dratt.</li>
+        <li>Set batteriet på ein beacon til 10 % eller ESP-en til batteri. Då dukkar det opp varsel.</li>
+    </ol>
+</main>
+</body>
+</html>

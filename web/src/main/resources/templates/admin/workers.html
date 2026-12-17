@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="nn" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin – arbeidarar')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <h1>Arbeidarar</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <form th:action="@{/admin/workers}" method="post" class="inline box">
+        <label>Namn <input name="name" required></label>
+        <label>Firma <input name="company"></label>
+        <label>Telefon <input name="phone"></label>
+        <button type="submit">Legg til</button>
+    </form>
+    <table>
+        <thead><tr><th>Namn</th><th>Firma</th><th>Telefon</th><th>Beacon (Minor)</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="w : ${workers}">
+            <td th:text="${w.name}"></td>
+            <td th:text="${w.company}"></td>
+            <td th:text="${w.phone}"></td>
+            <td th:text="${beaconsByWorker.containsKey(w.id)} ? ${#strings.listJoin(beaconsByWorker.get(w.id), ', ')} : '–'"></td>
+            <td><a th:href="@{/admin/workers/{id}/export.csv(id=${w.id})}">Innsyn (CSV)</a></td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="muted small">Del ut beaconar under «Beaconar». «Innsyn» lastar ned alt som er lagra om arbeidaren (GDPR art. 15).</p>
+</main>
+</body>
+</html>

@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="nn" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Historikk')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <div class="title-row">
+        <h1>Historikk – <span th:text="${site.name}"></span></h1>
+        <a th:href="@{/site/{id}(id=${site.id})}">← Til oversikta</a>
+    </div>
+    <form method="get" class="inline">
+        <label>Frå <input type="date" name="from" th:value="${from}"></label>
+        <label>Til <input type="date" name="to" th:value="${to}"></label>
+        <button type="submit">Vis</button>
+        <a class="button secondary" th:href="@{/site/{id}/history.csv(id=${site.id},from=${from},to=${to})}">Last ned CSV</a>
+    </form>
+    <p th:if="${rows.isEmpty()}" class="muted">Ingen registreringar i perioden.</p>
+    <table th:unless="${rows.isEmpty()}">
+        <thead><tr><th>Namn</th><th>Firma</th><th>Kom</th><th>Dro</th><th>Varigheit</th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${rows}">
+            <td th:text="${r.workerName}"></td>
+            <td th:text="${r.company}"></td>
+            <td th:text="${@fmt.dateTime(r.arrivedAt)}"></td>
+            <td th:text="${r.leftAt == null} ? 'på plass' : ${@fmt.dateTime(r.leftAt)}"></td>
+            <td th:text="${@fmt.duration(r.arrivedAt, r.leftAt)}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="muted small">Systemet registrerer berre kom og dro. Tidene er omtrentlege og skal ikkje brukast til lønn eller timeliste.</p>
+</main>
+</body>
+</html>

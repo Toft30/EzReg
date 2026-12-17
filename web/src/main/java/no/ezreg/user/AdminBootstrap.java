@@ -9,7 +9,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * Lagar den første admin-brukaren når databasen ikkje har nokon brukarar.
+ * Lagar den første admin-brukaren når databasen ikkje har nokon admin.
  * Gjer ingenting om ezreg.bootstrap-admin.password ikkje er sett (slik er det i drift).
  */
 @Component
@@ -33,7 +33,7 @@ public class AdminBootstrap implements ApplicationRunner {
 
     @Override
     public void run(ApplicationArguments args) {
-        if (password.isBlank() || users.count() > 0) {
+        if (password.isBlank() || users.existsByRole(Role.ADMIN)) {
             return;
         }
         users.save(new AppUser(username, encoder.encode(password), "Administrator", Role.ADMIN));

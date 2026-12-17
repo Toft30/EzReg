@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="nn" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin – mottakarar')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <h1>Mottakarar (ESP32)</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <div th:if="${newKey}" class="flash key">
+        <strong>Ny nøkkel for «<span th:text="${newKeyFor}"></span>»</strong> – kopier han no, han blir ikkje vist att:
+        <code th:text="${newKey}"></code>
+    </div>
+    <form th:action="@{/admin/receivers}" method="post" class="inline box">
+        <label>Arbeidsplass
+            <select name="worksiteId" required>
+                <option th:each="w : ${worksites}" th:value="${w.id}" th:text="${w.name}"></option>
+            </select>
+        </label>
+        <label>Namn <input name="name" placeholder="t.d. Brakkerigg" required></label>
+        <button type="submit">Lag mottakar</button>
+    </form>
+    <table>
+        <thead><tr><th>Arbeidsplass</th><th>Namn</th><th>Status</th><th>Sist høyrt</th><th>Batteri</th><th>Min. RSSI</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="r : ${receivers}">
+            <td th:text="${r.worksite.name}"></td>
+            <td th:text="${r.name}"></td>
+            <td><span th:class="${online.get(r.id)} ? 'dot on' : 'dot off'"></span>
+                <span th:text="${!r.enabled} ? 'sperra' : (${online.get(r.id)} ? 'tilkopla' : 'fråkopla')"></span></td>
+            <td th:text="${@fmt.ago(r.lastHeardAt)}"></td>
+            <td th:text="${r.batteryPct == null} ? '–' : ${r.batteryPct} + ' %'"></td>
+            <td>
+                <form th:action="@{/admin/receivers/{id}/min-rssi(id=${r.id})}" method="post" class="inline small">
+                    <input type="number" name="minRssi" th:value="${r.minRssi}" min="-120" max="0" style="width:5rem">
+                    <button type="submit" class="secondary">Lagre</button>
+                </form>
+            </td>
+            <td class="actions">
+                <form th:action="@{/admin/receivers/{id}/key(id=${r.id})}" method="post"
+                      onsubmit="return confirm('Lage ny nøkkel? Den gamle sluttar å virke med ein gong.')">
+                    <button type="submit" class="secondary">Ny nøkkel</button>
+                </form>
+                <form th:action="@{/admin/receivers/{id}/enabled(id=${r.id})}" method="post">
+                    <input type="hidden" name="enabled" th:value="${!r.enabled}">
+                    <button type="submit" class="secondary" th:text="${r.enabled} ? 'Sperr' : 'Slå på'"></button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="muted small">ESP32 sender til <code>POST /api/v1/ingest</code> med <code>Authorization: Bearer &lt;nøkkel&gt;</code>.
+        Signal svakare enn «Min. RSSI» blir ignorerte (t.d. folk som går forbi utanfor gjerdet).</p>
+</main>
+</body>
+</html>

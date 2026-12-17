@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="nn" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head(${site.name})}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <div class="title-row">
+        <h1 th:text="${site.name}">Arbeidsplass</h1>
+        <a th:href="@{/site/{id}/history(id=${site.id})}">Historikk →</a>
+    </div>
+    <p class="muted" th:text="${site.address}"></p>
+
+    <section id="now" th:fragment="now" th:attr="data-refresh=@{/site/{id}/now(id=${site.id})}">
+        <ul class="alerts" th:unless="${o.alerts.isEmpty()}">
+            <li th:each="a : ${o.alerts}" th:class="${a.level}" th:text="${a.text}">Varsel</li>
+        </ul>
+
+        <h2>På plass no <span class="count" th:text="${o.present.size()}">0</span></h2>
+        <table th:unless="${o.present.isEmpty()}">
+            <thead><tr><th>Namn</th><th>Firma</th><th>Kom</th><th>Har vore her</th><th>Sist sett</th></tr></thead>
+            <tbody>
+            <tr th:each="p : ${o.present}">
+                <td th:text="${p.workerName}">Namn</td>
+                <td th:text="${p.company}">Firma</td>
+                <td th:text="${@fmt.time(p.arrivedAt)}">07:00</td>
+                <td th:text="${@fmt.duration(p.arrivedAt, null)}">1 t</td>
+                <td class="muted" th:text="${@fmt.ago(p.lastSeenAt)}">nett no</td>
+            </tr>
+            </tbody>
+        </table>
+        <p th:if="${o.present.isEmpty()}" class="muted">Ingen er registrerte på plassen no.</p>
+
+        <h2>Mottakarar</h2>
+        <table>
+            <thead><tr><th>Namn</th><th>Status</th><th>Sist høyrt</th><th>Straum</th><th>Batteri</th></tr></thead>
+            <tbody>
+            <tr th:each="r : ${o.receivers}">
+                <td th:text="${r.name}">Brakke</td>
+                <td><span th:class="${r.online} ? 'dot on' : 'dot off'"></span>
+                    <span th:text="${r.online} ? 'tilkopla' : 'fråkopla'"></span></td>
+                <td th:text="${@fmt.ago(r.lastHeardAt)}"></td>
+                <td th:text="${r.power == null} ? '–' : (${r.power.name() == 'MAINS'} ? 'straumnett' : 'batteri')"></td>
+                <td th:text="${r.batteryPct == null} ? '–' : ${r.batteryPct} + ' %'"></td>
+            </tr>
+            </tbody>
+        </table>
+        <p class="muted small">Oppdatert <span th:text="${@fmt.time(@fmt.now())}"></span>. Sida oppdaterer seg sjølv kvart 30. sekund.</p>
+    </section>
+</main>
+<script th:src="@{/js/refresh.js}"></script>
+</body>
+</html>

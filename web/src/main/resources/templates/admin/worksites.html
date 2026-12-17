@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="nn" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin – arbeidsplassar')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <h1>Arbeidsplassar</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <form th:action="@{/admin/worksites}" method="post" class="inline box">
+        <label>Namn <input name="name" required></label>
+        <label>Adresse <input name="address"></label>
+        <button type="submit">Legg til</button>
+    </form>
+    <table>
+        <thead><tr><th>Namn</th><th>Formenn</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        <tr th:each="w : ${worksites}" th:classappend="${!w.active} ? 'ended'">
+            <td><a th:href="@{/site/{id}(id=${w.id})}" th:text="${w.name}"></a><br>
+                <span class="muted small" th:text="${w.address}"></span></td>
+            <td>
+                <div th:each="f : ${w.foremen}" class="chip">
+                    <span th:text="${f.displayName}"></span>
+                    <form th:action="@{/admin/worksites/{id}/foremen/{u}/remove(id=${w.id},u=${f.id})}" method="post">
+                        <button type="submit" class="link" title="Fjern">×</button>
+                    </form>
+                </div>
+                <form th:action="@{/admin/worksites/{id}/foremen(id=${w.id})}" method="post" class="inline small">
+                    <select name="userId" required>
+                        <option value="">Legg til formann …</option>
+                        <option th:each="u : ${foremen}" th:value="${u.id}" th:text="${u.displayName}"></option>
+                    </select>
+                    <button type="submit" class="secondary">Legg til</button>
+                </form>
+            </td>
+            <td th:text="${w.active} ? 'aktiv' : 'avslutta ' + ${@fmt.date(w.endedAt)}"></td>
+            <td>
+                <form th:if="${w.active}" th:action="@{/admin/worksites/{id}/end(id=${w.id})}" method="post"
+                      onsubmit="return confirm('Avslutte prosjektet? Data blir sletta 6 månader etter avslutting.')">
+                    <button type="submit" class="secondary">Avslutt</button>
+                </form>
+                <form th:unless="${w.active}" th:action="@{/admin/worksites/{id}/reopen(id=${w.id})}" method="post">
+                    <button type="submit" class="secondary">Opne att</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

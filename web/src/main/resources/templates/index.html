@@ -1,23 +1,18 @@
 <!DOCTYPE html>
 <html lang="nn" xmlns:th="http://www.thymeleaf.org">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>EzReg</title>
-    <link rel="stylesheet" th:href="@{/css/app.css}">
-</head>
+<head th:replace="~{fragments :: head('Arbeidsplassar')}"></head>
 <body>
-<header>
-    <strong>EzReg</strong>
-    <form th:action="@{/logout}" method="post">
-        <span th:text="${displayName}">Namn</span>
-        (<span th:text="${role}">rolle</span>)
-        <button type="submit">Logg ut</button>
-    </form>
-</header>
+<header th:replace="~{fragments :: header}"></header>
 <main>
-    <h1>Hei, <span th:text="${displayName}">namn</span>!</h1>
-    <p>Skjelettet fungerer. Oversikta over kven som er på plassen, kjem i steg 6.</p>
+    <h1>Arbeidsplassar</h1>
+    <p th:if="${sites.isEmpty()}" class="muted">Du er ikkje knytt til nokon arbeidsplass enno. Ta kontakt med administrator.</p>
+    <ul class="cards">
+        <li th:each="s : ${sites}" th:classappend="${!s.active} ? 'ended'">
+            <a th:href="@{/site/{id}(id=${s.id})}" th:text="${s.name}">Namn</a>
+            <span class="muted" th:text="${s.address}"></span>
+            <span th:if="${!s.active}" class="badge">avslutta</span>
+        </li>
+    </ul>
 </main>
 </body>
 </html>

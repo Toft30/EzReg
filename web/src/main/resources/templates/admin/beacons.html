@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="nn" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin – beaconar')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <h1>Beaconar</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <form th:action="@{/admin/beacons}" method="post" class="inline box">
+        <label>Major <input type="number" name="major" min="0" max="65535" value="1" required></label>
+        <label>Minor <input type="number" name="minor" min="0" max="65535" required></label>
+        <label>Merkelapp <input name="label" placeholder="t.d. nr. på klistremerke"></label>
+        <button type="submit">Registrer</button>
+    </form>
+    <table>
+        <thead><tr><th>Major</th><th>Minor</th><th>Merkelapp</th><th>Batteri</th><th>Sist sett</th><th>Delt ut til</th></tr></thead>
+        <tbody>
+        <tr th:each="b : ${beacons}">
+            <td th:text="${b.major}"></td>
+            <td th:text="${b.minor}"></td>
+            <td th:text="${b.label}"></td>
+            <td th:text="${b.batteryPct == null} ? '–' : ${b.batteryPct} + ' %'"></td>
+            <td th:text="${@fmt.ago(b.lastSeenAt)}"></td>
+            <td>
+                <form th:action="@{/admin/beacons/{id}/assign(id=${b.id})}" method="post" class="inline small">
+                    <select name="workerId">
+                        <option value="">(ingen)</option>
+                        <option th:each="w : ${workers}" th:value="${w.id}" th:text="${w.name}"
+                                th:selected="${owner.containsKey(b.id) and owner.get(b.id).id == w.id}"></option>
+                    </select>
+                    <button type="submit" class="secondary">Lagre</button>
+                </form>
+            </td>
+        </tr>
+        </tbody>
+    </table>
+</main>
+</body>
+</html>

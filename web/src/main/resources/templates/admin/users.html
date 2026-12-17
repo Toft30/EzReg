@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="nn" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments :: head('Admin – formenn')}"></head>
+<body>
+<header th:replace="~{fragments :: header}"></header>
+<main>
+    <h1>Brukarar</h1>
+    <div th:replace="~{fragments :: flash}"></div>
+    <form th:action="@{/admin/users}" method="post" class="inline box">
+        <label>Brukarnamn <input name="username" required></label>
+        <label>Namn <input name="displayName" required></label>
+        <label>Passord (minst 8 teikn) <input type="password" name="password" minlength="8" required></label>
+        <button type="submit">Lag formann</button>
+    </form>
+    <table>
+        <thead><tr><th>Brukarnamn</th><th>Namn</th><th>Rolle</th><th>Oppretta</th></tr></thead>
+        <tbody>
+        <tr th:each="u : ${users}">
+            <td th:text="${u.username}"></td>
+            <td th:text="${u.displayName}"></td>
+            <td th:text="${u.role.name() == 'ADMIN'} ? 'admin' : 'formann'"></td>
+            <td th:text="${@fmt.date(u.createdAt)}"></td>
+        </tr>
+        </tbody>
+    </table>
+    <p class="muted small">Knyt formenn til arbeidsplassar under «Admin».</p>
+</main>
+</body>
+</html>

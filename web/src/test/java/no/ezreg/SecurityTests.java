@@ -13,24 +13,15 @@ import no.ezreg.user.Role;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
-import org.springframework.context.annotation.Import;
 import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.test.web.servlet.MockMvc;
 
-@Import(TestcontainersConfiguration.class)
-@SpringBootTest
-@AutoConfigureMockMvc
-class SecurityTests {
+class SecurityTests extends IntegrationTest {
 
-    @Autowired MockMvc mvc;
     @Autowired AppUserRepository users;
     @Autowired PasswordEncoder encoder;
 
     @BeforeEach
     void setUp() {
-        users.deleteAll();
         users.save(new AppUser("formann", encoder.encode("hemmeleg"), "Ola Formann", Role.FOREMAN));
     }
 
