@@ -16,6 +16,9 @@ import no.ezreg.receiver.PowerSource;
 import no.ezreg.receiver.ReceiverService;
 import no.ezreg.time.MutableClock;
 import no.ezreg.visit.DepartureJob;
+import no.ezreg.worker.Beacon;
+import no.ezreg.worker.BeaconRepository;
+
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.env.Environment;
 import org.springframework.http.MediaType;
@@ -57,14 +60,16 @@ public class SimulatorService {
     private final Map<Long, SimReceiver> sims = new LinkedHashMap<>();
     private final Deque<String> log = new ConcurrentLinkedDeque<>();
     private final ReceiverService receiverService;
+    private final BeaconRepository beacons;
     private final DepartureJob departureJob;
     private final RestClient http;
     private final Environment env;
     private final Clock clock;
 
-    public SimulatorService(ReceiverService receiverService, DepartureJob departureJob,
+    public SimulatorService(ReceiverService receiverService, BeaconRepository beacons, DepartureJob departureJob,
                             Environment env, Clock clock) {
         this.receiverService = receiverService;
+        this.beacons = beacons;
         this.departureJob = departureJob;
         this.http = RestClient.create();
         this.env = env;
@@ -83,6 +88,7 @@ public class SimulatorService {
 
     public synchronized void toggleBeacon(Long receiverId, int minor) {
         SimReceiver s = sims.get(receiverId);
+        if (s == null) return;
         if (s.present.remove(minor) == null) {
             s.present.put(minor, s.batteryOf(minor));
         }
@@ -90,18 +96,21 @@ public class SimulatorService {
 
     public synchronized void setBeaconBattery(Long receiverId, int minor, int pct) {
         SimReceiver s = sims.get(receiverId);
+        if (s == null) return;
         s.battery.put(minor, pct);
         s.present.computeIfPresent(minor, (k, v) -> pct);
     }
 
     public synchronized void toggleConnected(Long receiverId) {
         SimReceiver s = sims.get(receiverId);
+        if (s == null) return;
         s.connected = !s.connected;
         log("Mottakar " + receiverId + (s.connected ? " er kopla til att." : " er kopla FRÅ (sender ingenting)."));
     }
 
     public synchronized void setDevice(Long receiverId, PowerSource power, int batteryPct) {
         SimReceiver s = sims.get(receiverId);
+        if (s == null) return;
         s.power = power;
         s.batteryPct = batteryPct;
     }
@@ -155,8 +164,11 @@ public class SimulatorService {
     private void send(SimReceiver s) {
         Instant now = clock.instant();
         List<IngestRequest.Sighting> sightings = new ArrayList<>();
-        s.present.forEach((minor, battery) -> sightings.add(new IngestRequest.Sighting(
-                1, minor, -65, now.minusSeconds(55), now, battery)));
+        s.present.forEach((minor, battery) -> {
+            int major = beacons.findByMinor(minor).map(Beacon::getMajor).orElse(1);
+            sightings.add(new IngestRequest.Sighting(
+                major, minor, -65, now.minusSeconds(55), now, battery));
+        }); 
         var req = new IngestRequest(++s.seq, now,
                 new IngestRequest.DeviceStatus(3300 + s.batteryPct * 9, s.batteryPct, s.power, -95, "sim-0.1"),
                 sightings);

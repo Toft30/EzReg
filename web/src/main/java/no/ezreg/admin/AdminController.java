@@ -190,6 +190,7 @@ public class AdminController {
 
     @PostMapping("/receivers")
     public String createReceiver(@RequestParam Long worksiteId, @RequestParam String name, RedirectAttributes ra) {
+        try{
         if (name.isBlank()) {
             ra.addFlashAttribute("error", "Mottakaren må ha eit namn.");
             return "redirect:/admin/receivers";
@@ -197,25 +198,34 @@ public class AdminController {
         var created = receiverService.create(worksiteId, name.trim());
         ra.addFlashAttribute("newKey", created.key());
         ra.addFlashAttribute("newKeyFor", created.receiver().getName());
+        } catch (IllegalArgumentException e){
+            ra.addFlashAttribute("error", e.getMessage());
+        }
         return "redirect:/admin/receivers";
     }
 
     @PostMapping("/receivers/{id}/key")
     public String rotateKey(@PathVariable Long id, RedirectAttributes ra) {
+        try {
         ra.addFlashAttribute("newKey", receiverService.rotateKey(id));
         ra.addFlashAttribute("newKeyFor", receivers.findById(id).orElseThrow().getName());
+        } catch (IllegalArgumentException e){
+            ra.addFlashAttribute("error", e.getMessage());
+        }
         return "redirect:/admin/receivers";
     }
 
     @PostMapping("/receivers/{id}/enabled")
     public String setEnabled(@PathVariable Long id, @RequestParam boolean enabled, RedirectAttributes ra) {
-        receiverService.setEnabled(id, enabled);
-        ra.addFlashAttribute("message", enabled ? "Mottakaren er slått på." : "Mottakaren er sperra.");
+        run(ra, () -> {receiverService.setEnabled(id, enabled); return null;},
+            enabled ? "Mottakaren er slått på." : "Mottakaren er sperra.", "/admin/receivers");
         return "redirect:/admin/receivers";
     }
 
     @PostMapping("/receivers/{id}/min-rssi")
     public String setMinRssi(@PathVariable Long id, @RequestParam int minRssi, RedirectAttributes ra) {
+        run(ra, () -> {receiverService.setMinRssi(id, minRssi); return null;
+        }, "Minste signalstyrke er lagra.", "/admin/receivers");
         receiverService.setMinRssi(id, minRssi);
         ra.addFlashAttribute("message", "Minste signalstyrke er lagra.");
         return "redirect:/admin/receivers";

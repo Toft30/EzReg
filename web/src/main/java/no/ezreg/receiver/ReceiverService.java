@@ -20,16 +20,17 @@ public class ReceiverService {
     /** Lagar ein mottakar med ny nøkkel. Nøkkelen i klartekst blir berre returnert her. */
     @Transactional
     public NewKey create(Long worksiteId, String name) {
-        Receiver r = new Receiver(worksites.findById(worksiteId).orElseThrow(), name);
+        if (!name.isBlank()){Receiver r = new Receiver(worksites.findById(worksiteId).orElseThrow(() -> new IllegalArgumentException("Fann ikkje mottakaren.")), name);
         String key = ReceiverKeys.generate();
         r.setKeyHash(ReceiverKeys.hash(key));
-        return new NewKey(receivers.save(r), key);
+        return new NewKey(receivers.save(r), key);} 
+        return null;
     }
 
     /** Lagar ny nøkkel. Den gamle sluttar å virke med ein gong. */
     @Transactional
     public String rotateKey(Long receiverId) {
-        Receiver r = receivers.findById(receiverId).orElseThrow();
+        Receiver r = receivers.findById(receiverId).orElseThrow(() -> new IllegalArgumentException("Fann ikkje mottakaren."));
         String key = ReceiverKeys.generate();
         r.setKeyHash(ReceiverKeys.hash(key));
         return key;
@@ -37,11 +38,12 @@ public class ReceiverService {
 
     @Transactional
     public void setEnabled(Long receiverId, boolean enabled) {
-        receivers.findById(receiverId).orElseThrow().setEnabled(enabled);
+        receivers.findById(receiverId).orElseThrow(() -> new IllegalArgumentException("Fann ikkje mottakaren.")).setEnabled(enabled);
     }
 
     @Transactional
     public void setMinRssi(Long receiverId, int minRssi) {
-        receivers.findById(receiverId).orElseThrow().setMinRssi(minRssi);
+        if (minRssi >= 120 && minRssi <= 0){
+        receivers.findById(receiverId).orElseThrow(() -> new IllegalArgumentException("Fann ikkje mottakaren.")).setMinRssi(minRssi);}
     }
 }
