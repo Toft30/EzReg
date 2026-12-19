@@ -20,11 +20,16 @@ public class ReceiverService {
     /** Lagar ein mottakar med ny nøkkel. Nøkkelen i klartekst blir berre returnert her. */
     @Transactional
     public NewKey create(Long worksiteId, String name) {
-        if (!name.isBlank()){Receiver r = new Receiver(worksites.findById(worksiteId).orElseThrow(() -> new IllegalArgumentException("Fann ikkje mottakaren.")), name);
+        if (name == null || name.isBlank()){
+            throw new IllegalArgumentException("Mottakaren må ha eit namn.");
+        }
+        var site = worksites.findById(worksiteId).orElseThrow(() -> new IllegalArgumentException("Fann ikkje arbeidsplassen."));
+        
+        Receiver r = new Receiver(site, name.trim());
         String key = ReceiverKeys.generate();
         r.setKeyHash(ReceiverKeys.hash(key));
-        return new NewKey(receivers.save(r), key);} 
-        return null;
+
+        return new NewKey(receivers.save(r), key);
     }
 
     /** Lagar ny nøkkel. Den gamle sluttar å virke med ein gong. */
@@ -43,7 +48,9 @@ public class ReceiverService {
 
     @Transactional
     public void setMinRssi(Long receiverId, int minRssi) {
-        if (minRssi >= 120 && minRssi <= 0){
-        receivers.findById(receiverId).orElseThrow(() -> new IllegalArgumentException("Fann ikkje mottakaren.")).setMinRssi(minRssi);}
+        if (minRssi < -120 || minRssi > 0){
+            throw new IllegalArgumentException("Minste signalstyrke må vere i mellom -120 og 0.");
+        }
+        receivers.findById(receiverId).orElseThrow(() -> new IllegalArgumentException("Fann ikkje mottakaren.")).setMinRssi(minRssi);
     }
 }

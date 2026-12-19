@@ -50,26 +50,26 @@ public class DashboardController {
                           @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
                           @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         Worksite site = access.require(id, auth);
-        LocalDate f = from != null ? from : fmt.today();
-        LocalDate t = to != null && !to.isBefore(f) ? to : f;
+        Period p = period(from, to);
         model.addAttribute("site", site);
-        model.addAttribute("from", f);
-        model.addAttribute("to", t);
-        model.addAttribute("rows", dashboard.history(id, start(f), start(t.plusDays(1))));
+        model.addAttribute("from", p.from());
+        model.addAttribute("to", p.to());
+        model.addAttribute("rows", dashboard.history(id, start(p.from()), start(p.to().plusDays(1))));
         return "history";
     }
 
     @GetMapping("/site/{id}/history.csv")
     public ResponseEntity<byte[]> historyCsv(@PathVariable Long id, Authentication auth,
-                                             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
-                                             @RequestParam @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
+                                             @RequestParam (required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+                                             @RequestParam (required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to) {
         access.require(id, auth);
-        List<List<String>> rows = dashboard.history(id, start(from), start(to.plusDays(1))).stream()
+        Period p = period(from, to);
+        List<List<String>> rows = dashboard.history(id, start(p.from()), start(p.to().plusDays(1))).stream()
                 .map(r -> List.of(r.workerName(), nz(r.company()), fmt.dateTime(r.arrivedAt()),
                         r.leftAt() == null ? "på plass" : fmt.dateTime(r.leftAt()),
                         fmt.duration(r.arrivedAt(), r.leftAt())))
                 .toList();
-        return Csv.response("ezreg-" + from + "-" + to + ".csv",
+        return Csv.response("ezreg-" + p.from() + "-" + p.to() + ".csv",
                 List.of("Namn", "Firma", "Kom", "Dro", "Varigheit"), rows);
     }
 
@@ -79,5 +79,13 @@ public class DashboardController {
 
     private static String nz(String s) {
         return s == null ? "" : s;
+    }
+
+    private record Period(LocalDate from, LocalDate to) {}
+    
+    private Period period(LocalDate from, LocalDate to){
+        LocalDate f = from != null ? from : fmt.today();
+        LocalDate t = to != null && !to.isBefore(f) ? to : f;
+        return new Period(f, t);
     }
 }

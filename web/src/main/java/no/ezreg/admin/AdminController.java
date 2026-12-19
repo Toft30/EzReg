@@ -191,10 +191,6 @@ public class AdminController {
     @PostMapping("/receivers")
     public String createReceiver(@RequestParam Long worksiteId, @RequestParam String name, RedirectAttributes ra) {
         try{
-        if (name.isBlank()) {
-            ra.addFlashAttribute("error", "Mottakaren må ha eit namn.");
-            return "redirect:/admin/receivers";
-        }
         var created = receiverService.create(worksiteId, name.trim());
         ra.addFlashAttribute("newKey", created.key());
         ra.addFlashAttribute("newKeyFor", created.receiver().getName());
@@ -224,11 +220,8 @@ public class AdminController {
 
     @PostMapping("/receivers/{id}/min-rssi")
     public String setMinRssi(@PathVariable Long id, @RequestParam int minRssi, RedirectAttributes ra) {
-        run(ra, () -> {receiverService.setMinRssi(id, minRssi); return null;
-        }, "Minste signalstyrke er lagra.", "/admin/receivers");
-        receiverService.setMinRssi(id, minRssi);
-        ra.addFlashAttribute("message", "Minste signalstyrke er lagra.");
-        return "redirect:/admin/receivers";
+       return run(ra, () -> {receiverService.setMinRssi(id, minRssi); return null;},
+        "Minste signalstyrke er lagra", "/admin/receivers");
     }
 
     private static String run(RedirectAttributes ra, Supplier<?> action, String ok, String target) {
